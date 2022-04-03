@@ -13,9 +13,10 @@ LRESULT CALLBACK WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	LRESULT result = 0;
     
+    //My Game* = GetWindowLongPtr(window, GWLP_USERDATA);
+    
 	switch (msg)
 	{
-        
         case WM_CREATE:
         {
             //LPCREATESTRUCT pcs = (LPCREATESTRUCT)lParam;
@@ -212,7 +213,7 @@ int main()
         // Enable depth testing.
         glEnable(GL_DEPTH_TEST);
         // Set the polygon winding to front facing for the left handed system.
-        glFrontFace(GL_CW);
+        glFrontFace(GL_CCW);
         // Enable back face culling.
         glEnable(GL_CULL_FACE);
         glCullFace(GL_BACK);

@@ -45,8 +45,11 @@ void init_rendering_triangle()
         glBindBuffer(GL_ARRAY_BUFFER, mesh.vbo);
         glBufferData(GL_ARRAY_BUFFER, mesh.vertices.size() * sizeof(float), mesh.vertices.data(), GL_STATIC_DRAW);
         
+        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, (void*)0);
         
-        
+        glEnableVertexAttribArray(0);
+        glBindBuffer(GL_ARRAY_BUFFER, 0); 
+        glBindVertexArray(0); 
     }
     
     // load vertex shader
@@ -125,22 +128,14 @@ void init_rendering_triangle()
     
     glUseProgram(shader.program);
     
-    glDeleteShader(shader.vertex);
-    glDeleteShader(shader.fragment);
+    //glDeleteShader(shader.vertex);
+    //glDeleteShader(shader.fragment);
 }
 
 void render_triangle()
 {
+    glUseProgram(shader.program);
     glBindVertexArray(mesh.vao);
-    
-    glBindBuffer(GL_ARRAY_BUFFER, mesh.vbo);
-    glBufferData(GL_ARRAY_BUFFER, mesh.vertices.size() * sizeof(float), mesh.vertices.data(), GL_DYNAMIC_DRAW);
-    
-    
-    glVertexAttribPointer(0,3,GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-    
-    
     glDrawArrays(GL_TRIANGLES,0, 3);
 }
 
