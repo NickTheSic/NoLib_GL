@@ -50,7 +50,7 @@ LRESULT CALLBACK WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
             //height = HIWORD(lParam);
             glViewport(0,0,LOWORD(lParam), HIWORD(lParam));
             
-            dbglog("New Size w: " << LOWORD(lParam) << " h: " << HIWORD(lParam)); 
+            //dbglog("New Size w: " << LOWORD(lParam) << " h: " << HIWORD(lParam)); 
             
         } break;
         
@@ -213,10 +213,10 @@ int main()
         // Enable depth testing.
         glEnable(GL_DEPTH_TEST);
         // Set the polygon winding to front facing for the left handed system.
-        glFrontFace(GL_CCW);
+        //glFrontFace(GL_CCW);
         // Enable back face culling.
-        glEnable(GL_CULL_FACE);
-        glCullFace(GL_BACK);
+        //glEnable(GL_CULL_FACE);
+        //glCullFace(GL_BACK);
         
         // @todo: set up matrices? 
         
@@ -240,8 +240,22 @@ int main()
         //glViewport(0, 0, 800, 600);
     }
     
+    init_simple_shader();
     
-    init_rendering_triangle();
+    Mesh quad;
+    quad.vertices = {
+        -0.5f, -0.5f,
+        0.5f, -0.5f,
+        0.5f, 0.5f,
+        -0.5f, 0.5f
+    };
+    quad.indices = {
+        2,3,0,
+        0,1,2
+    };
+    init_mesh(quad);
+    
+    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     
     while (isRunning)
     {
@@ -262,7 +276,7 @@ int main()
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
 		//render
-        render_triangle();
+        render_mesh(quad);
         
         SwapBuffers(platform.device);
     }
