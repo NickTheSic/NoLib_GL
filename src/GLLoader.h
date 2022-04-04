@@ -15,7 +15,7 @@ extern "C"
 
 constexpr int GL_ARRAY_BUFFER                 =  0x8892;
 constexpr int GL_STATIC_DRAW                  =  0x88E4;
-constexpr int GL_DYNAMIC_DRAW                 =  0x0000;
+constexpr int GL_DYNAMIC_DRAW                 =  0x88E8;
 constexpr int GL_FRAGMENT_SHADER              =  0x8B30;
 constexpr int GL_VERTEX_SHADER                =  0x8B31;
 constexpr int GL_COMPILE_STATUS               =  0x8B81;
@@ -58,6 +58,7 @@ typedef void   (APIENTRY* PFNGLGENERATEMIPMAPPROC) (GLenum target);
 typedef void   (APIENTRY* PFNGLDISABLEVERTEXATTRIBARRAYPROC) (GLuint index);
 typedef void   (APIENTRY* PFNGLUNIFORM3FVPROC) (GLint location, GLsizei count, const GLfloat* value);
 typedef void   (APIENTRY* PFNGLUNIFORM4FVPROC) (GLint location, GLsizei count, const GLfloat* value);
+typedef void   (APIENTRY* PFNGLBUFFERSUBDATAPROC)  (GLenum target, ptrdiff_t offset, ptrdiff_t size, const void * data);
 
 PFNGLATTACHSHADERPROC glAttachShader;
 PFNGLBINDBUFFERPROC glBindBuffer;
@@ -92,11 +93,13 @@ PFNGLGENERATEMIPMAPPROC glGenerateMipmap;
 PFNGLDISABLEVERTEXATTRIBARRAYPROC glDisableVertexAttribArray;
 PFNGLUNIFORM3FVPROC glUniform3fv;
 PFNGLUNIFORM4FVPROC glUniform4fv;
+PFNGLBUFFERSUBDATAPROC glBufferSubData;
 
 
 #ifdef _WINDOWS
-#define WIN32_LEAN_AND_MEAN
-#include <Windows.h>
+#ifndef APIENTRY
+#define APIENTRY __stdcall
+#endif
 
 constexpr int WGL_DRAW_TO_WINDOW_ARB		  =  0x2001;
 constexpr int WGL_ACCELERATION_ARB			  =  0x2003;
@@ -122,8 +125,12 @@ PFNWGLCHOOSEPIXELFORMATARBPROC wglChoosePixelFormatARB;
 PFNWGLCREATECONTEXTATTRIBSARBPROC wglCreateContextAttribsARB;
 PFNWGLSWAPINTERVALEXTPROC wglSwapIntervalEXT;
 
+#ifndef dbglog
+#define dbglog(MSG)
+#define gl_header_dbglog
+#endif
 
-#define LOAD_GL_EXTENSION(type, fn) fn = (type)wglGetProcAddress(#fn); if (fn == nullptr) {dbglog(#fn << " was not found"); return false;}
+#define LOAD_GL_EXTENSION(type, fn) fn = (type)wglGetProcAddress(#fn); do {if (fn == nullptr) {dbglog(#fn << " was not found"); return false;}}while(0); 
 bool LoadGLExtensions()
 {
     //create a minimum window class
@@ -228,6 +235,7 @@ bool LoadGLExtensions()
         LOAD_GL_EXTENSION(PFNGLDISABLEVERTEXATTRIBARRAYPROC, glDisableVertexAttribArray);
         LOAD_GL_EXTENSION(PFNGLUNIFORM3FVPROC, glUniform3fv);
         LOAD_GL_EXTENSION(PFNGLUNIFORM4FVPROC, glUniform4fv);
+        LOAD_GL_EXTENSION(PFNGLBUFFERSUBDATAPROC, glBufferSubData);
     }
     
     // clean up
@@ -249,6 +257,10 @@ bool LoadGLExtensions()
     return true;
 }
 #undef LOAD_GL_EXTENSION
+
+#ifdef gl_header_dbglog
+#undef dbglog 
+#endif
 
 #endif //_WINDOWS
 

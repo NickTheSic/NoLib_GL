@@ -3,44 +3,99 @@
 
 #include <iostream>
 #define dbglog(msg); std::cout << msg << std::endl
+#define dbgval(val); std::cout << #val << ": " << val << std::endl;
 
 #include "GLLoader.h"
 #include "Renderer.h"
 
 bool isRunning = true;
 
+struct MyGame
+{
+    float w, h;
+    RenderBatch batch;
+    std::vector<Mesh> meshes;
+};
+
+void add_quad_to_batch(MyGame* game, float _x, float _y)
+{
+    float x = _x/(game->w/2)-1;
+    float y = _y/(game->h/2)-1;
+    
+    //indice offset
+    unsigned int io = game->batch.vertices.size()/2;
+    game->batch.vertices.insert(game->batch.vertices.end(), {
+                                    x - 0.1f, y - 0.1f,
+                                    x + 0.1f, y - 0.1f,
+                                    x + 0.1f, y + 0.1f,
+                                    x - 0.1f, y + 0.1f
+                                });
+    
+    game->batch.indices.insert(game->batch.indices.end(), {0 + io,1 + io,2 + io,2 + io,3 + io,0 + io});
+    
+    glBindVertexArray(game->batch.vao);
+    glBindBuffer(GL_ARRAY_BUFFER, game->batch.vbo);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(float) * game->batch.vertices.size(), game->batch.vertices.data());
+    
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, game->batch.ebo);
+    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, sizeof(unsigned int) * game->batch.indices.size(), game->batch.indices.data());
+}
+
+void add_mesh_to_game(MyGame* game, float _x, float _y)
+{
+    float x = _x/(game->w/2)-1;
+    float y = _y/(game->h/2)-1;
+    
+    game->meshes.push_back({});
+    
+    Mesh& m = game->meshes.at(game->meshes.size()-1);
+    
+    m.vertices = {
+        x-0.1f, y-0.1f,
+        x+0.1f, y-0.1f,
+        x+0.1f, y+0.1f,
+        x-0.1f, y+0.1f
+    };
+    
+    m.indices = {
+        0,1,2,2,3,0
+    };
+    
+    init_mesh(m);
+}
+
 LRESULT CALLBACK WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-	LRESULT result = 0;
+    LRESULT result = 0;
     
-    //My Game* = GetWindowLongPtr(window, GWLP_USERDATA);
+    MyGame *game = (MyGame*)GetWindowLongPtr(window, GWLP_USERDATA);
     
-	switch (msg)
-	{
+    switch (msg)
+    {
         case WM_CREATE:
         {
-            //LPCREATESTRUCT pcs = (LPCREATESTRUCT)lParam;
-            //MY GAME *game = (MY_GAME *)pcs->lpCreateParams;
+            LPCREATESTRUCT pcs = (LPCREATESTRUCT)lParam;
+            MyGame *game = (MyGame *)pcs->lpCreateParams;
             
-            //::SetWindowLongPtr(window, GWLP_USERDATA, (LONG_PTR)(game));
+            ::SetWindowLongPtr(window, GWLP_USERDATA, (LONG_PTR)(game));
             result = 1;
         } break;
         
-		case WM_KEYDOWN:
-		{
-			switch ((unsigned int)wParam)
-			{
-				case VK_ESCAPE:
-				{
-					isRunning = false;
-				} break;
-			}
-		} break;
+        case WM_KEYDOWN:
+        {
+            switch ((unsigned int)wParam)
+            {
+                case VK_ESCAPE:
+                {
+                    isRunning = false;
+                } break;
+            }
+        } break;
         
-		case WM_KEYUP:
-		{
+        case WM_KEYUP:
+        {
             
-		} break;
+        } break;
         
         case WM_SIZE:
         {
@@ -49,24 +104,30 @@ LRESULT CALLBACK WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
             //width = LOWORD(lParam);
             //height = HIWORD(lParam);
             glViewport(0,0,LOWORD(lParam), HIWORD(lParam));
-            
-            //dbglog("New Size w: " << LOWORD(lParam) << " h: " << HIWORD(lParam)); 
-            
+            game->w = LOWORD(lParam);
+            game->h = HIWORD(lParam);
         } break;
         
-		case WM_DESTROY:
-		case WM_CLOSE:
-		{
-			isRunning = false;
-		} break;
+        case WM_LBUTTONDOWN:
+        {
+            const int x = LOWORD(lParam);
+            const int y = HIWORD(lParam);
+            add_quad_to_batch(game, x, game->h-y);
+        } break;
+        
+        case WM_DESTROY:
+        case WM_CLOSE:
+        {
+            isRunning = false;
+        } break;
         
         default:
-		{
-			result = DefWindowProc(window, msg, wParam, lParam);
-		} break;
-	}
-	
-	return result;
+        {
+            result = DefWindowProc(window, msg, wParam, lParam);
+        } break;
+    }
+    
+    return result;
 }
 
 struct Platform
@@ -85,6 +146,7 @@ int main()
     }
     
     Platform platform = {};
+    MyGame Game = {};
     
     // create our window
     {
@@ -92,12 +154,12 @@ int main()
         
         WNDCLASSEX wc = {};
         wc.cbSize = sizeof(WNDCLASSEX);
-		wc.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC;
-		wc.hInstance = instance;
-		wc.lpszClassName = TEXT("GLNoLib");
-		wc.lpfnWndProc = WindowProc;
-		wc.hCursor = LoadCursor(instance, IDC_ARROW);
-		wc.hIcon = LoadIcon(instance, IDI_WINLOGO);
+        wc.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC;
+        wc.hInstance = instance;
+        wc.lpszClassName = TEXT("GLNoLib");
+        wc.lpfnWndProc = WindowProc;
+        wc.hCursor = LoadCursor(instance, IDC_ARROW);
+        wc.hIcon = LoadIcon(instance, IDI_WINLOGO);
         
         if (!RegisterClassEx(&wc))
         {
@@ -115,7 +177,7 @@ int main()
                                          TEXT("Noglib"),
                                          WS_SYSMENU | WS_MINIMIZEBOX | WS_THICKFRAME | WS_BORDER,
                                          x, y, w, h,
-                                         0, 0, instance, NULL /*Can be my game data*/);
+                                         0, 0, instance, &Game /*Can be my game data*/);
         
         if (platform.window == 0)
         {
@@ -242,18 +304,12 @@ int main()
     
     init_simple_shader();
     
-    Mesh quad;
-    quad.vertices = {
-        -0.5f, -0.5f,
-        0.5f, -0.5f,
-        0.5f, 0.5f,
-        -0.5f, 0.5f
-    };
-    quad.indices = {
-        2,3,0,
-        0,1,2
-    };
-    init_mesh(quad);
+    //Mesh quad;
+    //quad.vertices = {-0.5f, -0.5f,0.5f, -0.5f,0.5f, 0.5f,-0.5f, 0.5f};
+    //quad.indices = {2,3,0,0,1,2};
+    //init_mesh(quad);
+    
+    init_render_batch(Game.batch);
     
     //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     
@@ -273,10 +329,13 @@ int main()
             //GlobalMemoryStatusEx(&status);
         }
         
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
-		//render
-        render_mesh(quad);
+        //render
+        
+        //for (auto& m : Game.meshes){
+        //render_mesh(m);}
+        render_batch(Game.batch);
         
         SwapBuffers(platform.device);
     }
