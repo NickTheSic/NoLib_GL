@@ -1,0 +1,57 @@
+/* date = April 4th 2022 9:56 am */
+
+#ifndef _BATCH_RENDERER_H
+#define _BATCH_RENDERER_H
+#include <gl/GL.h>
+#include "GLLoader.h"
+#include "Shader.h"
+
+struct RenderBatch
+{
+    unsigned int vbo;
+    unsigned int vao;
+    unsigned int ebo;
+    
+    // a shader that the batch uses?
+    //Shader shader;
+    
+    // vertices might have a different set of data other than position
+    std::vector<float> vertices;
+    std::vector<unsigned int> indices;
+};
+
+void init_render_batch(RenderBatch& batch)
+{
+    glGenVertexArrays(1, &batch.vao);
+    glGenBuffers(1, &batch.vbo);
+    glGenBuffers(1, &batch.ebo);
+    
+    glBindVertexArray(batch.vao);
+    
+    glBindBuffer(GL_ARRAY_BUFFER, batch.vbo);
+    glBufferData(GL_ARRAY_BUFFER, 16 * sizeof(float), NULL, GL_DYNAMIC_DRAW);
+    
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, batch.ebo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(unsigned int) * 12, NULL, GL_DYNAMIC_DRAW);
+    
+    // param 1 = layout 0 = pos
+    // param 2 = size of data = vec2, 2
+    // param 3
+    // param 4 = false since we are using floats and don't need to convert to a percentage, I think
+    // stride = in this case 2 for each set of flaots?
+    //param 5 = offset of data, 0 since it is the start
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2*sizeof(float), (void*)0);
+    
+    glEnableVertexAttribArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0); 
+    glBindVertexArray(0); 
+}
+
+void render_batch(RenderBatch& batch)
+{
+    glBindVertexArray(batch.vao);
+    glDrawElements(GL_TRIANGLES, batch.indices.size(), GL_UNSIGNED_INT, 0);
+}
+
+
+#endif //_BATCH_RENDERER_H

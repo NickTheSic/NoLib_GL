@@ -7,6 +7,8 @@
 
 #include "GLLoader.h"
 #include "Renderer.h"
+#include "Shader.h"
+#include "BatchRenderer.h"
 
 bool isRunning = true;
 
