@@ -6,12 +6,9 @@
 #define dbgval(val); std::cout << #val << ": " << val << std::endl;
 
 #include "GLLoader.h"
-#include "Mesh.h"
 #include "Shader.h"
 #include "BatchRenderer.h"
 #include "Game.h"
-
-
 
 bool isRunning = true;
 
@@ -50,27 +47,20 @@ LRESULT CALLBACK WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
             }
         } break;
         
-        case WM_KEYUP:
-        {
-            
-        } break;
-        
         case WM_SIZE:
         {
-            //wParam is type of request
-            
-            //width = LOWORD(lParam);
-            //height = HIWORD(lParam);
-            glViewport(0,0,LOWORD(lParam), HIWORD(lParam));
-            game->w = LOWORD(lParam);
-            game->h = HIWORD(lParam);
+            const int w = LOWORD(lParam);
+            const int h = HIWORD(lParam);
+            glViewport(0, 0, w, h);
+            game->w = w;
+            game->h = h;
         } break;
         
         case WM_LBUTTONDOWN:
         {
             const int x = LOWORD(lParam);
             const int y = HIWORD(lParam);
-            //add_quad_to_batch(game, x, game->h-y);
+
             add_position(game, x, game->h-y);
         } break;
         
@@ -89,47 +79,7 @@ LRESULT CALLBACK WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
     return result;
 }
 
-bool create_window(Platform& platform, MyGame& Game)
-{
-    HINSTANCE instance = GetModuleHandle(0);
-    
-    WNDCLASSEX wc = {};
-    wc.cbSize = sizeof(WNDCLASSEX);
-    wc.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC;
-    wc.hInstance = instance;
-    wc.lpszClassName = TEXT("GLNoLib");
-    wc.lpfnWndProc = WindowProc;
-    wc.hCursor = LoadCursor(instance, IDC_ARROW);
-    wc.hIcon = LoadIcon(instance, IDI_WINLOGO);
-    
-    if (!RegisterClassEx(&wc))
-    {
-        dbglog("Failed to register class");
-        return GetLastError();
-    }
-    
-    int h = 600;
-    int w = 800;
-    int x = (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
-    int y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
-    
-    platform.window = CreateWindowEx(WS_EX_APPWINDOW,
-                                     wc.lpszClassName,
-                                     TEXT("Noglib"),
-                                     WS_SYSMENU | WS_MINIMIZEBOX | WS_THICKFRAME | WS_BORDER,
-                                     x, y, w, h,
-                                     0, 0, instance, &Game /*Can be my game data*/);
-    
-    if (platform.window == 0)
-    {
-        dbglog("Failed to create window");
-        return false;
-    }
-    
-    return true;
-}
-
-bool init_open_gl(Platform& platform)
+static bool init_open_gl(Platform& platform)
 {
     platform.device = GetDC(platform.window);
     if (platform.device == 0)
@@ -225,6 +175,7 @@ bool init_open_gl(Platform& platform)
     return true;
 }
 
+
 int main()
 {
     if (!LoadGLExtensions())
@@ -237,9 +188,41 @@ int main()
     MyGame Game = {};
     
     // create our window
-    if (!create_window(platform, Game))
     {
-        return GetLastError();
+        HINSTANCE instance = GetModuleHandle(0);
+
+        WNDCLASSEX wc = {};
+        wc.cbSize = sizeof(WNDCLASSEX);
+        wc.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC;
+        wc.hInstance = instance;
+        wc.lpszClassName = TEXT("GLNoLib");
+        wc.lpfnWndProc = WindowProc;
+        wc.hCursor = LoadCursor(instance, IDC_ARROW);
+        wc.hIcon = LoadIcon(instance, IDI_WINLOGO);
+
+        if (!RegisterClassEx(&wc))
+        {
+            dbglog("Failed to register class");
+            return GetLastError();
+        }
+
+        int h = 600;
+        int w = 800;
+        int x = (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
+        int y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
+
+        platform.window = CreateWindowEx(WS_EX_APPWINDOW,
+                                         wc.lpszClassName,
+                                         TEXT("Noglib"),
+                                         WS_SYSMENU | WS_MINIMIZEBOX | WS_THICKFRAME | WS_BORDER,
+                                         x, y, w, h,
+                                         0, 0, instance, &Game /*Can be my game data*/);
+
+        if (platform.window == 0)
+        {
+            dbglog("Failed to create window");
+            return GetLastError();
+        }
     }
     
     // initialize opengl
@@ -289,15 +272,17 @@ int main()
             DispatchMessage(&msg);
         }
         
-        // keep track of how much memory I am using
-        {
-            //MEMORYSTATUSEX status = {};
-            //status.dwLength = sizeof(status);
-            //GlobalMemoryStatusEx(&status);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        
+        //render
+        start_render_batch(Game.batch);
+
+        for(auto& pos : Game.Positions){
+            render_positions(Game.batch, pos);
         }
-        
-        game_update_and_render();
-        
+
+        end_render_batch(Game.batch);
+
         SwapBuffers(platform.device);
     }
     
