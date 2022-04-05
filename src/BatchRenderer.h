@@ -12,6 +12,8 @@ struct RenderBatch
     unsigned int vao;
     unsigned int ebo;
     
+    unsigned int frameDrawCount;
+    
     // a shader that the batch uses?
     //Shader shader;
     
@@ -51,6 +53,28 @@ void render_batch(RenderBatch& batch)
 {
     glBindVertexArray(batch.vao);
     glDrawElements(GL_TRIANGLES, batch.indices.size(), GL_UNSIGNED_INT, 0);
+}
+
+void start_render_batch(RenderBatch& batch)
+{
+    batch.frameDrawCount = 0;
+    glBindVertexArray(batch.vao);
+}
+
+void add_to_batch(RenderBatch& batch, float* verts, size_t vertSize, unsigned int* indices, size_t indiceSize)
+{
+    batch.vertices.insert(batch.vertices.end(), verts[0], verts[vertSize]);
+    batch.indices.insert(batch.indices.end(), indices[0], verts[indiceSize]);
+}
+
+void end_render_batch(RenderBatch& batch)
+{
+    glDrawElements(GL_TRIANGLES, batch.indices.size(), GL_UNSIGNED_INT, 0);
+    
+    batch.vertices.clear();
+    batch.indices.clear();
+    
+    batch.frameDrawCount++;
 }
 
 
