@@ -14,6 +14,8 @@ struct RenderBatch
     unsigned int vao;
     unsigned int ebo;
 
+    unsigned int maxVertices;
+
     Shader shader;
 
     std::vector<VertextData> vertices;
@@ -21,8 +23,9 @@ struct RenderBatch
 };
 
 void init_render_batch(RenderBatch& batch, 
-                  unsigned int vertexSizeInBytes = 16 * sizeof(float), 
-                  unsigned int indiceSizeInBytes = sizeof(unsigned int) * 12);
+                  unsigned int vertexCount,
+                  unsigned int indiceCount,
+                  unsigned int amountToBatch);
 
 void add_quad_to_render_batch(RenderBatch& batch,
     std::initializer_list<VertextData> vertices);
@@ -31,4 +34,4 @@ void start_render(RenderBatch& batch);
 
 void end_render(RenderBatch& batch);
 
-void simple_render_batch(RenderBatch& batch);
+void free_render_batch(RenderBatch& batch);

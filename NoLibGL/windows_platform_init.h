@@ -163,7 +163,7 @@ init_opengl(HWND window, HDC& device, HGLRC& context)
     }
     
     //vsync
-    wglSwapIntervalEXT(0);
+    wglSwapIntervalEXT(1);
     
     return true;
 }

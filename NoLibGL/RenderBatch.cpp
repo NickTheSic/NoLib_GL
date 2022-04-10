@@ -4,9 +4,12 @@
 
 void
 init_render_batch(RenderBatch& batch,
-    unsigned int vertexSizeInBytes,
-    unsigned int indiceSizeInBytes)
+    unsigned int verticeCount,
+    unsigned int indiceCount,
+    unsigned int amountToBatch)
 {
+    batch.maxVertices = verticeCount * amountToBatch;
+
     glGenVertexArrays(1, &batch.vao);
     glGenBuffers(1, &batch.vbo);
     glGenBuffers(1, &batch.ebo);
@@ -14,10 +17,14 @@ init_render_batch(RenderBatch& batch,
     glBindVertexArray(batch.vao);
 
     glBindBuffer(GL_ARRAY_BUFFER, batch.vbo);
-    glBufferData(GL_ARRAY_BUFFER, vertexSizeInBytes, NULL, GL_DYNAMIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, 
+        size_t(verticeCount) * size_t(amountToBatch) * sizeof(VertextData), 
+        NULL, GL_DYNAMIC_DRAW);
 
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, batch.ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indiceSizeInBytes, NULL, GL_DYNAMIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, 
+        size_t(indiceCount) * size_t(amountToBatch) * sizeof(unsigned int), 
+        NULL, GL_DYNAMIC_DRAW);
 
     // param 1 = layout 0 = pos
     // param 2 = size of data
@@ -38,53 +45,37 @@ init_render_batch(RenderBatch& batch,
 void add_quad_to_render_batch(RenderBatch& batch,
     std::initializer_list<VertextData> vertices)
 {
+    if (batch.maxVertices < (vertices.size() + batch.vertices.size()))
+    {
+        if (vertices.size() > batch.maxVertices) { 
+            dbglog("Max vertices will not contain the passed in vertices");
+            __debugbreak(); 
+        }
+
+         end_render(batch);
+    }
+
     glBindVertexArray(batch.vao);
 
     unsigned int io = batch.vertices.size();
-    batch.vertices.insert(batch.vertices.end(), vertices);
 
     glBindBuffer(GL_ARRAY_BUFFER, batch.vbo);
     glBufferSubData(GL_ARRAY_BUFFER, 
-                    0, //batch.vertices.size() * sizeof(VertextData), 
-                    batch.vertices.size() * sizeof(VertextData), batch.vertices.data());
+                    batch.vertices.size() * sizeof(VertextData), 
+                    vertices.size() * sizeof(VertextData), 
+                    vertices.begin());
 
-    batch.indices.insert(batch.indices.end(), { 0 + io, 1 + io, 2 + io, 2 + io, 3 + io, 0 + io });
+    batch.vertices.insert(batch.vertices.end(), vertices);
+
+    unsigned int indicesToAdd[] = { 0 + io, 1 + io, 2 + io, 2 + io, 3 + io, 0 + io };
+
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, batch.ebo);
     glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 
-                    0, 
-                    6 * sizeof(unsigned int), batch.indices.data());
+                    batch.indices.size() * sizeof(unsigned int), 
+                    6 * sizeof(unsigned int), 
+                    indicesToAdd);
 
-}
-
-void 
-add_quad_to_render_batch(RenderBatch& batch,
-      std::initializer_list<float> vertices,
-      std::initializer_list<float> colours)
-{
-    glBindVertexArray(batch.vao);
-
-    //indice offset
-    unsigned int io = batch.vertices.size();
-    //batch.vertices.insert(batch.vertices.end(), vertices);
-
-    glBindBuffer(GL_ARRAY_BUFFER, batch.vbo);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, vertices.size()*sizeof(float), vertices.begin());
-
-    //batch.vertices.insert(batch.vertices.end(), colours);
-    glBufferSubData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), colours.size() * sizeof(float), colours.begin());
-
-
-    batch.indices.insert(batch.indices.end(), {0+io, 1+io, 2+io, 2+io, 3+io, 0+io});
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, batch.ebo);
-    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, batch.indices.size()*sizeof(unsigned int), batch.indices.data());
-
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)(8 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-
+    batch.indices.insert(batch.indices.end(), std::begin(indicesToAdd), std::end(indicesToAdd));
 }
 
 void start_render(RenderBatch& batch)
@@ -96,11 +87,17 @@ void start_render(RenderBatch& batch)
 void end_render(RenderBatch& batch)
 {
     glDrawElements(GL_TRIANGLES, batch.indices.size(), GL_UNSIGNED_INT, 0);
+
+    batch.vertices.clear();
+    batch.indices.clear();
 }
 
-void simple_render_batch(RenderBatch& batch)
+void free_render_batch(RenderBatch& batch)
 {
-    glBindVertexArray(batch.vao);
-    glUseProgram(batch.shader.program);
-    glDrawElements(GL_TRIANGLES, batch.indices.size(), GL_UNSIGNED_INT, 0);
+    glDeleteProgram(batch.shader.program);
+
+    glDeleteBuffers(1, &batch.vbo);
+    glDeleteBuffers(1, &batch.ebo);
+
+    glDeleteVertexArrays(1, &batch.vao);
 }

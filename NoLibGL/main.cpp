@@ -9,7 +9,6 @@
 #include "stb_image.h"
 
 #include "Game.h"
-#include <memory>
 
 bool isRunning = true;
 
@@ -18,15 +17,15 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     LRESULT result = 0;
 
-    //void* userdata = (MyGame*)GetWindowLongPtr(window, GWLP_USERDATA);
+    Game* game = (Game*)GetWindowLongPtr(window, GWLP_USERDATA);
 
     switch (msg)
     {
     case WM_CREATE:
     {
         LPCREATESTRUCT pcs = (LPCREATESTRUCT)lParam;
-        //MyGame* game = (MyGame*)pcs->lpCreateParams;
-        //::SetWindowLongPtr(window, GWLP_USERDATA, (LONG_PTR)(game));
+        Game* game = (Game*)pcs->lpCreateParams;
+        ::SetWindowLongPtr(window, GWLP_USERDATA, (LONG_PTR)(game));
         result = 1;
     } break;
 
@@ -52,12 +51,16 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
         const int h = HIWORD(lParam);
 
         glViewport(0, 0, LOWORD(lParam), HIWORD(lParam));
+        game->size.x = w;
+        game->size.y = h;
     } break;
 
     case WM_LBUTTONDOWN:
     {
         const int x = LOWORD(lParam);
         const int y = HIWORD(lParam);
+
+        add_render_position(game, x, game->size.y - y);
     } break;
 
     case WM_DESTROY:
@@ -92,7 +95,7 @@ int main()
         return GetLastError();
     }
 
-    if (!platform_create_window(platform.window, 800, 600, TEXT("NoLibGL"), WindowProc))
+    if (!platform_create_window(platform.window, 800, 600, TEXT("NoLibGL"), WindowProc, game))
     {
         return GetLastError();
     }
@@ -124,6 +127,7 @@ int main()
         SwapBuffers(platform.device);
     }
 
+    free_game(game);
     delete game;
     // clean up
     wglMakeCurrent(0, 0);
