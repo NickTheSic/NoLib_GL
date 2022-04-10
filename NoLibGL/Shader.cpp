@@ -58,10 +58,10 @@ void
 init_simple_shader(Shader& shader)
 {
     const char* vertexShaderSource = "#version 330 core\n"
-        "layout (location = 0) in vec3 aPos;\n"
+        "layout (location = 0) in vec2 aPos;\n"
         "void main()\n"
         "{\n"
-        "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+        "   gl_Position = vec4(aPos.x, aPos.y, 0.0, 1.0);\n"
         "}\0";
 
     const char* fragmentShaderSource = "#version 330 core\n"
@@ -69,6 +69,29 @@ init_simple_shader(Shader& shader)
         "void main(){\n"
         "FragColor = vec4(0.2f, 0.5f, 0.2f, 1.0f);\n"
         "}";
+
+    init_shader_using_code(shader, vertexShaderSource, fragmentShaderSource);
+}
+
+void 
+init_colour_shader(Shader& shader)
+{
+    const char* vertexShaderSource = "#version 330 core   \n"
+        "layout (location = 0) in vec2 aPos;              \n"
+        "layout (location = 1) in vec3 aColour;           \n"
+        "out vec4 oColour;                                \n"
+        "void main()                                      \n"
+        "{                                                \n"
+        "   oColour = vec4(aColour, 1.0);             \n"
+        "   gl_Position = vec4(aPos.xy, 0.0, 1.0); \n"
+        "}                                                \0";
+
+    const char* fragmentShaderSource = "#version 330 core \n"
+        "out vec4 FragColor;                              \n"
+        "in vec4 oColour;                                \n"
+        "void main(){                                     \n"
+        "FragColor = oColour;                             \n"
+        "}                                                \0";
 
     init_shader_using_code(shader, vertexShaderSource, fragmentShaderSource);
 }

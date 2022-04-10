@@ -3,7 +3,7 @@
 
 bool
 platform_create_window(HWND& window, int w, int h, const TCHAR* name, 
-                       WNDPROC WindowProc, void* userdata)
+                       WNDPROC WindowProc, void* userdata = nullptr)
 {
     HINSTANCE instance = GetModuleHandle(0);
 

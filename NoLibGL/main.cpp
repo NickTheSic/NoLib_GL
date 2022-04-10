@@ -5,7 +5,11 @@
 #include "windows_platform_init.h"
 #include "DebugLog.h"
 
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
 #include "Game.h"
+#include <memory>
 
 bool isRunning = true;
 
@@ -14,7 +18,7 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     LRESULT result = 0;
 
-    //MyGame* game = (MyGame*)GetWindowLongPtr(window, GWLP_USERDATA);
+    //void* userdata = (MyGame*)GetWindowLongPtr(window, GWLP_USERDATA);
 
     switch (msg)
     {
@@ -22,7 +26,7 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
     {
         LPCREATESTRUCT pcs = (LPCREATESTRUCT)lParam;
         //MyGame* game = (MyGame*)pcs->lpCreateParams;
-        //sSetWindowLongPtr(window, GWLP_USERDATA, (LONG_PTR)(game));
+        //::SetWindowLongPtr(window, GWLP_USERDATA, (LONG_PTR)(game));
         result = 1;
     } break;
 
@@ -74,20 +78,21 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
 struct Platform
 {
     HWND window = NULL;
-    HDC device = {};
-    HGLRC context = {};
+    HDC device = NULL;
+    HGLRC context = NULL;
 };
 
 int main()
 {
     Platform platform = {};
+    Game* game = new Game();
 
     if (!LoadGLExtensions())
     {
         return GetLastError();
     }
 
-    if (!platform_create_window(platform.window, 800, 600, TEXT("NoLibGL"), WindowProc, nullptr))
+    if (!platform_create_window(platform.window, 800, 600, TEXT("NoLibGL"), WindowProc))
     {
         return GetLastError();
     }
@@ -99,7 +104,7 @@ int main()
 
     glClearColor(0.3f, 0.5f, 0.9f, 1.0f);
 
-    InitGame();
+    InitGameStub(game);
 
     while (isRunning)
     {
@@ -110,12 +115,16 @@ int main()
             DispatchMessage(&msg);
         }
 
-        UpdateGame();
-        RenderGame();
+        UpdateGameStub(game);
+
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        RenderGameStub(game);
 
         SwapBuffers(platform.device);
     }
 
+    delete game;
     // clean up
     wglMakeCurrent(0, 0);
     wglDeleteContext(platform.context);
