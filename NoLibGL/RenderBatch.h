@@ -2,6 +2,12 @@
 #include <vector>
 #include "Shader.h"
 
+struct VertextData
+{
+    float x, y;
+    unsigned char r, g, b;
+};
+
 struct RenderBatch
 {
     unsigned int vbo;
@@ -10,8 +16,7 @@ struct RenderBatch
 
     Shader shader;
 
-    std::vector<float> vertices;
-    std::vector<float> textureCoords;
+    std::vector<VertextData> vertices;
     std::vector<unsigned int> indices;
 };
 
@@ -19,9 +24,8 @@ void init_render_batch(RenderBatch& batch,
                   unsigned int vertexSizeInBytes = 16 * sizeof(float), 
                   unsigned int indiceSizeInBytes = sizeof(unsigned int) * 12);
 
-void add_quad_to_render_batch(RenderBatch& batch, 
-                              std::initializer_list<float> vertices,
-    std::initializer_list<float> colours);
+void add_quad_to_render_batch(RenderBatch& batch,
+    std::initializer_list<VertextData> vertices);
 
 void start_render(RenderBatch& batch);
 

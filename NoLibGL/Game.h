@@ -12,22 +12,16 @@ init_game_func(InitGameStub)
 {
 	dbglog("Using Default Game Init Stub func");
 
-	init_render_batch(game->batch, 45 * sizeof(float), 6 * sizeof(unsigned int));
+	init_render_batch(game->batch, 20 * sizeof(VertextData), 6 * sizeof(unsigned int));
 	init_colour_shader(game->batch.shader);
 
 	add_quad_to_render_batch(game->batch, 
 	{
 	//   posx   posy 
-		-0.5f, -0.5f, 
-		 0.5f, -0.5f, 
-		 0.5f,  0.5f, 
-		-0.5f,  0.5f
-	},
-	{
-		1.f, 0.f, 0.f,
-		0.f, 1.f, 0.0f,
-		0.0f, 0.0f, 1.0f,
-		0.3f, 0.5f, 0.9f
+		VertextData{-0.5f, -0.5f, 255,   0,   0 },
+		VertextData{ 0.5f, -0.5f,   0, 255,   0	},
+		VertextData{ 0.5f,  0.5f,   0,   0, 255 },
+		VertextData{-0.5f,  0.5f, 195, 100,  25 }
 	});
 
 	////  coordx coordy
