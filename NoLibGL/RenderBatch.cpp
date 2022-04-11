@@ -35,8 +35,11 @@ init_render_batch(RenderBatch& batch,
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(VertextData), (void*)0);
     glEnableVertexAttribArray(0);
   
-    glVertexAttribPointer(1, 3, GL_UNSIGNED_BYTE,  GL_TRUE,  sizeof(VertextData), (void*)(offsetof(VertextData, r)));
+    glVertexAttribPointer(1, 3, GL_UNSIGNED_BYTE, GL_TRUE,  sizeof(VertextData), (void*)(offsetof(VertextData, r)));
     glEnableVertexAttribArray(1);
+
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(VertextData), (void*)(offsetof(VertextData, tx)));
+    glEnableVertexAttribArray(2);
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
@@ -84,12 +87,16 @@ void start_render(RenderBatch& batch)
     glUseProgram(batch.shader.program);
 }
 
+extern int DrawCallsPerFrame;
+
 void end_render(RenderBatch& batch)
 {
     glDrawElements(GL_TRIANGLES, batch.indices.size(), GL_UNSIGNED_INT, 0);
 
     batch.vertices.clear();
     batch.indices.clear();
+
+    DrawCallsPerFrame++;
 }
 
 void free_render_batch(RenderBatch& batch)

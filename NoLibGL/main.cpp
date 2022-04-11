@@ -1,5 +1,8 @@
 #define WINDOWS_32_MEAN_AND_LEAN
 #include <Windows.h>
+#include <shellapi.h>
+
+int DrawCallsPerFrame = 0;
 
 #include "metGL.h"
 #include "windows_platform_init.h"
@@ -7,8 +10,40 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
-
+#include "RenderBatch.h"
 #include "Game.h"
+
+#include "Timer.h"
+
+#include <sstream>
+
+float fpsTime = 0.0f;
+int frameCount = 0;
+
+void ShowFPS(HWND window, Game* game, float delta)
+{
+    fpsTime += delta;
+    if (fpsTime > 1)
+    {
+        double fps = double(frameCount) / fpsTime;
+        double msPerFrame = 1000.0 / fps;
+
+        std::ostringstream ostream;
+        ostream.precision(2);
+        ostream << std::fixed <<
+            "NoLibGL " <<
+            "FPS: " << fps <<
+            " Frame Time: " << msPerFrame << "ms " <<
+            DrawCallsPerFrame << " Draw Calls " <<
+            game->positions.size() << " Instances";
+
+        SetWindowTextA(window, ostream.str().c_str());
+
+        fpsTime = 0.0f;
+        frameCount = 0;
+    }
+    frameCount++;
+}
 
 bool isRunning = true;
 
@@ -33,10 +68,16 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
     {
         switch ((unsigned int)wParam)
         {
-        case VK_ESCAPE:
-        {
-            isRunning = false;
-        } break;
+            case VK_ESCAPE:
+            {
+                isRunning = false;
+            } break;
+
+            case 'c':
+            case 'C':
+            {
+                game->positions.clear();
+            } break;
         }
     } break;
 
@@ -63,10 +104,40 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
         add_render_position(game, x, game->size.y - y);
     } break;
 
+    case WM_MOUSEMOVE:
+    {
+        const int x = LOWORD(lParam);
+        const int y = HIWORD(lParam);
+
+        //add_render_position(game, x, game->size.y - y);
+    } break;
+
     case WM_DESTROY:
     case WM_CLOSE:
     {
         isRunning = false;
+    } break;
+
+    case WM_DROPFILES:
+    {
+        HDROP hDrop = (HDROP)wParam;
+
+        UINT size = 100;
+        LPWSTR buffer = new WCHAR[size];
+        DragQueryFile(hDrop, 0, buffer, size);
+        char cbuffer[100];
+        size_t converted;
+        wcstombs_s(&converted, cbuffer, buffer, size);
+        load_texture(game->texture, cbuffer);
+
+        int tw,th;
+        tw = game->texture.width;
+        th = game->texture.height;
+
+        //glViewport(0, 0, tw, th);
+
+        DragFinish(hDrop);
+        delete[] buffer;
     } break;
 
     default:
@@ -107,10 +178,14 @@ int main()
 
     glClearColor(0.3f, 0.5f, 0.9f, 1.0f);
 
-    InitGameStub(game);
+    InitGameStub(game, platform.window);
+    Timer timer;
+    init_timer(timer);
 
     while (isRunning)
     {
+        update_timer(timer);
+
         MSG msg = {};
         while (PeekMessage(&msg, platform.window, 0, 0, PM_REMOVE))
         {
@@ -118,13 +193,15 @@ int main()
             DispatchMessage(&msg);
         }
 
-        UpdateGameStub(game);
+        UpdateGameStub(game, timer.dt);
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         RenderGameStub(game);
 
         SwapBuffers(platform.device);
+
+        ShowFPS(platform.window, game, timer.dt);
     }
 
     free_game(game);

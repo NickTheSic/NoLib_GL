@@ -28,7 +28,7 @@ platform_create_window(HWND& window, int w, int h, const TCHAR* name,
     window = CreateWindowEx(WS_EX_APPWINDOW,
         wc.lpszClassName,
         name,
-        WS_SYSMENU | WS_MINIMIZEBOX | WS_THICKFRAME | WS_BORDER,
+        WS_OVERLAPPEDWINDOW | WS_SYSMENU | WS_MINIMIZEBOX | WS_THICKFRAME | WS_BORDER | WS_EX_ACCEPTFILES,
         x, y, w, h,
         0, 0, instance,
         userdata /*Can be game data*/);
@@ -42,6 +42,7 @@ platform_create_window(HWND& window, int w, int h, const TCHAR* name,
     ShowWindow(window, SW_SHOW);
     SetForegroundWindow(window);
     SetFocus(window);
+    DragAcceptFiles(window, true);
 
     return true;
 }

@@ -4,7 +4,7 @@
 
 struct VertextData
 {
-    float x, y;
+    float x, y, tx, ty;
     unsigned char r, g, b;
 };
 
