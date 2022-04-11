@@ -87,16 +87,12 @@ void start_render(RenderBatch& batch)
     glUseProgram(batch.shader.program);
 }
 
-extern int DrawCallsPerFrame;
-
 void end_render(RenderBatch& batch)
 {
     glDrawElements(GL_TRIANGLES, batch.indices.size(), GL_UNSIGNED_INT, 0);
 
     batch.vertices.clear();
     batch.indices.clear();
-
-    DrawCallsPerFrame++;
 }
 
 void free_render_batch(RenderBatch& batch)

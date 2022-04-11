@@ -28,7 +28,7 @@ platform_create_window(HWND& window, int w, int h, const TCHAR* name,
     window = CreateWindowEx(WS_EX_APPWINDOW,
         wc.lpszClassName,
         name,
-        WS_OVERLAPPEDWINDOW | WS_SYSMENU | WS_MINIMIZEBOX | WS_THICKFRAME | WS_BORDER | WS_EX_ACCEPTFILES,
+        WS_OVERLAPPEDWINDOW | WS_BORDER,
         x, y, w, h,
         0, 0, instance,
         userdata /*Can be game data*/);
@@ -42,7 +42,6 @@ platform_create_window(HWND& window, int w, int h, const TCHAR* name,
     ShowWindow(window, SW_SHOW);
     SetForegroundWindow(window);
     SetFocus(window);
-    DragAcceptFiles(window, true);
 
     return true;
 }
@@ -149,12 +148,10 @@ init_opengl(HWND window, HDC& device, HGLRC& context)
     // Enable depth testing.
     glEnable(GL_DEPTH_TEST);
     // Set the polygon winding to front facing for the left handed system.
-    //glFrontFace(GL_CCW);
+    glFrontFace(GL_CCW);
     // Enable back face culling.
-    //glEnable(GL_CULL_FACE);
-    //glCullFace(GL_BACK);
-    
-    // @todo: set up matrices? 
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_BACK);
 
     // Get the name of the video card.
     {

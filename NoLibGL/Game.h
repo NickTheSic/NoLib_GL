@@ -65,7 +65,7 @@ render_game_func(RenderGameStub)
 		dbglog("Using draw function stub");
 		notify = true;
 	}
-	DrawCallsPerFrame = 0;
+
 	start_render(game->batch);
 	glBindTexture(GL_TEXTURE_2D, game->texture.id);
 

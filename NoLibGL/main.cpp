@@ -1,8 +1,5 @@
 #define WINDOWS_32_MEAN_AND_LEAN
 #include <Windows.h>
-#include <shellapi.h>
-
-int DrawCallsPerFrame = 0;
 
 #include "metGL.h"
 #include "windows_platform_init.h"
@@ -33,9 +30,7 @@ void ShowFPS(HWND window, Game* game, float delta)
         ostream << std::fixed <<
             "NoLibGL " <<
             "FPS: " << fps <<
-            " Frame Time: " << msPerFrame << "ms " <<
-            DrawCallsPerFrame << " Draw Calls " <<
-            game->positions.size() << " Instances";
+            " Frame Time: " << msPerFrame << "ms";
 
         SetWindowTextA(window, ostream.str().c_str());
 
@@ -72,12 +67,6 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
             {
                 isRunning = false;
             } break;
-
-            case 'c':
-            case 'C':
-            {
-                game->positions.clear();
-            } break;
         }
     } break;
 
@@ -100,44 +89,18 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
     {
         const int x = LOWORD(lParam);
         const int y = HIWORD(lParam);
-
-        add_render_position(game, x, game->size.y - y);
     } break;
 
     case WM_MOUSEMOVE:
     {
         const int x = LOWORD(lParam);
         const int y = HIWORD(lParam);
-
-        //add_render_position(game, x, game->size.y - y);
     } break;
 
     case WM_DESTROY:
     case WM_CLOSE:
     {
         isRunning = false;
-    } break;
-
-    case WM_DROPFILES:
-    {
-        HDROP hDrop = (HDROP)wParam;
-
-        UINT size = 100;
-        LPWSTR buffer = new WCHAR[size];
-        DragQueryFile(hDrop, 0, buffer, size);
-        char cbuffer[100];
-        size_t converted;
-        wcstombs_s(&converted, cbuffer, buffer, size);
-        load_texture(game->texture, cbuffer);
-
-        int tw,th;
-        tw = game->texture.width;
-        th = game->texture.height;
-
-        //glViewport(0, 0, tw, th);
-
-        DragFinish(hDrop);
-        delete[] buffer;
     } break;
 
     default:
@@ -160,6 +123,7 @@ int main()
 {
     Platform platform = {};
     Game* game = new Game();
+    Timer timer;
 
     if (!LoadGLExtensions())
     {
@@ -179,7 +143,7 @@ int main()
     glClearColor(0.3f, 0.5f, 0.9f, 1.0f);
 
     InitGameStub(game, platform.window);
-    Timer timer;
+
     init_timer(timer);
 
     while (isRunning)
