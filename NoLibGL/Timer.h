@@ -5,8 +5,8 @@
 
 struct Timer
 {
-	float dt;
-    double prev;
+	float delta;
+    double time;
     unsigned long long frequency;
     unsigned long long startoffset;
 };
@@ -16,8 +16,8 @@ init_timer(Timer& timer)
 {
     QueryPerformanceFrequency((LARGE_INTEGER*)&timer.frequency);
     QueryPerformanceCounter((LARGE_INTEGER*)&timer.startoffset);
-    timer.dt = 0.0f;
-    timer.prev = 0.0;
+    timer.delta = 0.0f;
+    timer.time = 0.0;
 }
 
 void
@@ -27,6 +27,6 @@ update_timer(Timer& timer)
     QueryPerformanceCounter((LARGE_INTEGER*)&value);
     double curr = (double)(value - timer.startoffset) / (double)timer.frequency;
 
-    timer.dt = curr - timer.prev;
-    timer.prev = curr;
+    timer.delta = curr - timer.time;
+    timer.time = curr;
 }

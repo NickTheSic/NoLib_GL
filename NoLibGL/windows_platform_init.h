@@ -1,5 +1,5 @@
 #pragma once
-#include "DebugLog.h"
+#include "Debug.h"
 
 bool
 platform_create_window(HWND& window, int w, int h, const TCHAR* name, 

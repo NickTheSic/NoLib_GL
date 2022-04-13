@@ -3,7 +3,7 @@
 
 #include "metGL.h"
 #include "windows_platform_init.h"
-#include "DebugLog.h"
+#include "Debug.h"
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
@@ -80,6 +80,13 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
         const int w = LOWORD(lParam);
         const int h = HIWORD(lParam);
 
+        GLint worldSizeLoc = glGetUniformLocation(game->batch.shader.program, "u_WorldSize");
+        if (worldSizeLoc != GL_INVALID_VALUE)
+        { 
+            float size[2] = {w, h};
+            glUniform2fv(worldSizeLoc, 1, size);
+        }
+
         glViewport(0, 0, LOWORD(lParam), HIWORD(lParam));
         game->size.x = w;
         game->size.y = h;
@@ -148,8 +155,6 @@ int main()
 
     while (isRunning)
     {
-        update_timer(timer);
-
         MSG msg = {};
         while (PeekMessage(&msg, platform.window, 0, 0, PM_REMOVE))
         {
@@ -157,15 +162,14 @@ int main()
             DispatchMessage(&msg);
         }
 
-        UpdateGameStub(game, timer.dt);
+        update_timer(timer);
+        UpdateGameStub(game, timer.delta);
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
         RenderGameStub(game);
-
         SwapBuffers(platform.device);
 
-        ShowFPS(platform.window, game, timer.dt);
+        ShowFPS(platform.window, game, timer.delta);
     }
 
     free_game(game);

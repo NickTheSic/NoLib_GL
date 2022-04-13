@@ -2,7 +2,7 @@
 
 //#include "stb_image.h"
 #include "metGL.h"
-#include "DebugLog.h"
+#include "Debug.h"
 
 struct Texture
 {

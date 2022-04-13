@@ -1,5 +1,5 @@
 #pragma once
-#include "DebugLog.h"
+#include "Debug.h"
 #include "RenderBatch.h"
 #include "Texture.h"
 #include <vector>
@@ -34,13 +34,16 @@ init_game_func(InitGameStub)
 	dbglog("Using Default Game Init Stub func");
 
 	init_render_batch(game->batch, 4, 6, 100);
-	//init_colour_shader(game->batch.shader);
 	init_texture_shader(game->batch.shader);
-	load_texture(game->texture, "image1.jpg");
 
-	int tw, th;
-	tw = game->texture.width;
-	th = game->texture.height;
+	GLint worldSizeLoc = glGetUniformLocation(game->batch.shader.program, "u_WorldSize");
+	if (worldSizeLoc != GL_INVALID_VALUE)
+	{
+		float size[2] = { game->size.x, game->size.y };
+		glUniform2fv(worldSizeLoc, 1, size);
+	}
+
+	load_texture(game->texture, "img1.jpg");
 }
 
 #define update_game_func(name) void name(Game* game, float deltaTime)
@@ -74,16 +77,18 @@ render_game_func(RenderGameStub)
 		float divisor = max(game->texture.height, game->texture.width);
 		float other = min(game->texture.height, game->texture.width);
 
-		float y = game->texture.height / divisor;
-		float x = game->texture.width  / divisor;
+		float y = game->texture.height;
+		float x = game->texture.width ;
+		do_once(dbgval(x));
+		do_once(dbgval(y));
 
 		add_quad_to_render_batch(game->batch,
 		{
-			//              posx      posy      xtex ytex  r    g    b 
-				VertextData{  -x, -y,         0.f, 0.f, 255,   0,   0 }, //lower left
-				VertextData{  x,  -y,         1.f, 0.f,   0, 255,   0 }, //lower right
-				VertextData{  x,  y,        1.f, 1.f,   0,   0, 255 }, //upper right
-				VertextData{  -x, y,        0.f, 1.f, 195, 100,  25 }  //upper left
+			//              posx  posy      xtex ytex  r    g    b 
+				VertextData{  -x, -y,    0.f, 0.f, 255,   0,   0 }, //lower left
+				VertextData{  x,  -y,    1.f, 0.f,   0, 255,   0 }, //lower right
+				VertextData{  x,  y,   1.f, 1.f,   0,   0, 255 }, //upper right
+				VertextData{  -x, y,   0.f, 1.f, 200, 200,  200 }  //upper left
 		});
 	}
 

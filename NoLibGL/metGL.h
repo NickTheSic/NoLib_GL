@@ -117,6 +117,9 @@ extern PFNGLGENERATEMIPMAPPROC glGenerateMipmap;
 typedef void   (APIENTRY* PFNGLDISABLEVERTEXATTRIBARRAYPROC) (GLuint index); 
 extern PFNGLDISABLEVERTEXATTRIBARRAYPROC glDisableVertexAttribArray;
 
+typedef void   (APIENTRY* PFNGLUNIFORM2FVPROC) (GLint location, GLsizei count, const GLfloat* value);
+extern PFNGLUNIFORM2FVPROC glUniform2fv;
+
 typedef void   (APIENTRY* PFNGLUNIFORM3FVPROC) (GLint location, GLsizei count, const GLfloat* value);
 extern PFNGLUNIFORM3FVPROC glUniform3fv;
 

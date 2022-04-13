@@ -1,5 +1,5 @@
 #include "RenderBatch.h"
-#include "DebugLog.h"
+#include "Debug.h"
 #include "metGL.h"
 
 void
