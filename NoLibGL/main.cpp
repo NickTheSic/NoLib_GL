@@ -9,38 +9,9 @@
 #include "stb_image.h"
 #include "RenderBatch.h"
 #include "Game.h"
-
 #include "Timer.h"
 
-#include <sstream>
-
-float fpsTime = 0.0f;
-int frameCount = 0;
-
-void ShowFPS(HWND window, Game* game, float delta)
-{
-    fpsTime += delta;
-    if (fpsTime > 1)
-    {
-        double fps = double(frameCount) / fpsTime;
-        double msPerFrame = 1000.0 / fps;
-
-        std::ostringstream ostream;
-        ostream.precision(2);
-        ostream << std::fixed <<
-            "NoLibGL " <<
-            "FPS: " << fps <<
-            " Frame Time: " << msPerFrame << "ms";
-
-        SetWindowTextA(window, ostream.str().c_str());
-
-        fpsTime = 0.0f;
-        frameCount = 0;
-    }
-    frameCount++;
-}
-
-bool isRunning = true;
+global_variable bool isRunning = true;
 
 LRESULT CALLBACK 
 WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
@@ -54,7 +25,7 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
     case WM_CREATE:
     {
         LPCREATESTRUCT pcs = (LPCREATESTRUCT)lParam;
-        Game* game = (Game*)pcs->lpCreateParams;
+        game = (Game*)pcs->lpCreateParams;
         ::SetWindowLongPtr(window, GWLP_USERDATA, (LONG_PTR)(game));
         result = 1;
     } break;
@@ -80,16 +51,15 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
         const int w = LOWORD(lParam);
         const int h = HIWORD(lParam);
 
-        GLint worldSizeLoc = glGetUniformLocation(game->batch.shader.program, "u_WorldSize");
-        if (worldSizeLoc != GL_INVALID_VALUE)
-        { 
-            float size[2] = {w, h};
-            glUniform2fv(worldSizeLoc, 1, size);
-        }
-
-        glViewport(0, 0, LOWORD(lParam), HIWORD(lParam));
+        glViewport(0, 0, w, h);
         game->size.x = w;
         game->size.y = h;
+
+        GLint worldSizeLoc = glGetUniformLocation(game->batch.shader.program, "u_WorldSize");
+        if (worldSizeLoc != -1)
+        {
+            glUniform2fv(worldSizeLoc, 1, &game->size.x);
+        }
     } break;
 
     case WM_LBUTTONDOWN:
@@ -102,6 +72,8 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
     {
         const int x = LOWORD(lParam);
         const int y = HIWORD(lParam);
+
+        add_render_position(game, x, game->size.y - y);
     } break;
 
     case WM_DESTROY:
@@ -151,8 +123,6 @@ int main()
 
     InitGameStub(game, platform.window);
 
-    init_timer(timer);
-
     while (isRunning)
     {
         MSG msg = {};
@@ -172,9 +142,10 @@ int main()
         ShowFPS(platform.window, game, timer.delta);
     }
 
+    // clean up
     free_game(game);
     delete game;
-    // clean up
+
     wglMakeCurrent(0, 0);
     wglDeleteContext(platform.context);
     ReleaseDC(platform.window, platform.device);

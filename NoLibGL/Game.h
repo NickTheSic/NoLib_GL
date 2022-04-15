@@ -33,14 +33,12 @@ init_game_func(InitGameStub)
 {
 	dbglog("Using Default Game Init Stub func");
 
-	init_render_batch(game->batch, 4, 6, 100);
+	init_render_batch(game->batch, 100);
 	init_texture_shader(game->batch.shader);
 
 	GLint worldSizeLoc = glGetUniformLocation(game->batch.shader.program, "u_WorldSize");
-	if (worldSizeLoc != GL_INVALID_VALUE)
-	{
-		float size[2] = { game->size.x, game->size.y };
-		glUniform2fv(worldSizeLoc, 1, size);
+	if (worldSizeLoc != -1){
+		glUniform2fv(worldSizeLoc, 1, &game->size.x);
 	}
 
 	load_texture(game->texture, "img1.jpg");
@@ -50,47 +48,62 @@ init_game_func(InitGameStub)
 typedef update_game_func(FNUpdateGame);
 update_game_func(UpdateGameStub)
 {
-	static bool notify;
-	if (notify == false)
-	{
-		dbglog("Using Update function stub");
-		notify = true;
-	}
+	do_once(dbglog("Using Update function stub"));
 }
 
 #define render_game_func(name) void name(Game* game)
 typedef render_game_func(FNRenderGame);
 render_game_func(RenderGameStub)
 {
-	static bool notify;
-	if (notify == false)
-	{
-		dbglog("Using draw function stub");
-		notify = true;
-	}
+	do_once(dbglog("Using draw function stub"));
 
 	start_render(game->batch);
 	glBindTexture(GL_TEXTURE_2D, game->texture.id);
 
-	//for (auto& pos : game->positions)
+	for (auto& pos : game->positions)
 	{ 
-		float divisor = max(game->texture.height, game->texture.width);
-		float other = min(game->texture.height, game->texture.width);
-
-		float y = game->texture.height;
-		float x = game->texture.width ;
-		do_once(dbgval(x));
-		do_once(dbgval(y));
+		float y = pos.y / (game->size.y/2.f) - 1.f;
+		float x = pos.x / (game->size.x/2.f) - 1.f;
 
 		add_quad_to_render_batch(game->batch,
 		{
 			//              posx  posy      xtex ytex  r    g    b 
-				VertextData{  -x, -y,    0.f, 0.f, 255,   0,   0 }, //lower left
-				VertextData{  x,  -y,    1.f, 0.f,   0, 255,   0 }, //lower right
-				VertextData{  x,  y,   1.f, 1.f,   0,   0, 255 }, //upper right
-				VertextData{  -x, y,   0.f, 1.f, 200, 200,  200 }  //upper left
+				VertextData{ x-0.1f, y-0.1f,    0.f, 0.f, 255,   0,   0 }, //lower left
+				VertextData{ x+0.1f, y-0.1f,    1.f, 0.f,   0, 255,   0 }, //lower right
+				VertextData{ x+0.1f, y+0.1f,   1.f, 1.f,   0,   0, 255 }, //upper right
+				VertextData{ x-0.1f, y+0.1f,   0.f, 1.f, 200, 200,  200 }  //upper left
 		});
 	}
 
 	end_render(game->batch);
 }
+
+
+#include <sstream>
+
+global_variable float fpsTime = 0.0f;
+global_variable int frameCount = 0;
+
+void ShowFPS(HWND window, Game* game, float delta)
+{
+	fpsTime += delta;
+	if (fpsTime > 1)
+	{
+		double fps = double(frameCount) / fpsTime;
+		double msPerFrame = 1000.0 / fps;
+
+		std::ostringstream ostream;
+		ostream.precision(2);
+		ostream << std::fixed <<
+			"NoLibGL " <<
+			"FPS: " << fps <<
+			" Frame Time: " << msPerFrame << "ms";
+
+		SetWindowTextA(window, ostream.str().c_str());
+
+		fpsTime = 0.0f;
+		frameCount = 0;
+	}
+	frameCount++;
+}
+

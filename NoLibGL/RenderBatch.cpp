@@ -2,6 +2,48 @@
 #include "Debug.h"
 #include "metGL.h"
 
+
+void
+init_render_batch(RenderBatch& batch,
+    unsigned int amountToBatch)
+{
+    batch.maxVertices = 4 * amountToBatch;
+
+    glGenVertexArrays(1, &batch.vao);
+    glGenBuffers(1, &batch.vbo);
+    glGenBuffers(1, &batch.ebo);
+
+    glBindVertexArray(batch.vao);
+
+    glBindBuffer(GL_ARRAY_BUFFER, batch.vbo);
+    glBufferData(GL_ARRAY_BUFFER,
+        size_t(amountToBatch) * size_t(4) * sizeof(VertextData),
+        NULL, GL_DYNAMIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, batch.ebo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+        size_t(amountToBatch) * size_t(6) * sizeof(unsigned int),
+        NULL, GL_DYNAMIC_DRAW);
+
+    // param 1 = layout 0 = pos
+    // param 2 = size of data
+    // param 3 = GL Type
+    // param 4 = should be converted to percent / false for floats true for int
+    // param 5 = stride
+    // param 6 = offset of data
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(VertextData), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    glVertexAttribPointer(1, 3, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(VertextData), (void*)(offsetof(VertextData, r)));
+    glEnableVertexAttribArray(1);
+
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(VertextData), (void*)(offsetof(VertextData, tx)));
+    glEnableVertexAttribArray(2);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+}
+
 void
 init_render_batch(RenderBatch& batch,
     unsigned int verticeCount,

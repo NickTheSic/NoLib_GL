@@ -17,3 +17,5 @@
 	#define do_once(expr);
 
 #endif
+
+#define global_variable static

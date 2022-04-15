@@ -1,5 +1,4 @@
 #pragma once
-
 #ifdef _WINDOWS
 #define WINDOWS_32_MEAN_AND_LEAN
 #include <Windows.h>
@@ -12,17 +11,16 @@ bool LoadGLExtensions();
 // You can find the names of all the extensions in the OpenGL 4.0 spec that the Khronos Group maintains
 // on their website in the OpenGL 4.0 documentation
 
-constexpr int GL_ARRAY_BUFFER = 0x8892;
-constexpr int GL_STATIC_DRAW = 0x88E4;
-constexpr int GL_DYNAMIC_DRAW = 0x88E8;
-constexpr int GL_FRAGMENT_SHADER = 0x8B30;
-constexpr int GL_VERTEX_SHADER = 0x8B31;
-constexpr int GL_COMPILE_STATUS = 0x8B81;
-constexpr int GL_LINK_STATUS = 0x8B82;
-constexpr int GL_INFO_LOG_LENGTH = 0x8B84;
-constexpr int GL_TEXTURE0 = 0x84C0;
-constexpr int GL_BGRA = 0x80E1;
-constexpr int GL_ELEMENT_ARRAY_BUFFER = 0x8893;
+#define GL_ARRAY_BUFFER          0x8892		  
+#define GL_STATIC_DRAW           0x88E4		  
+#define GL_DYNAMIC_DRAW          0x88E8		  
+#define GL_FRAGMENT_SHADER       0x8B30	  
+#define GL_VERTEX_SHADER         0x8B31		  
+#define GL_COMPILE_STATUS        0x8B81		  
+#define GL_LINK_STATUS           0x8B82		  
+#define GL_INFO_LOG_LENGTH       0x8B84	  
+#define GL_TEXTURE0              0x84C0			  
+#define GL_ELEMENT_ARRAY_BUFFER  0x8893 		  
 
 typedef void   (APIENTRY* PFNGLATTACHSHADERPROC) (GLuint program, GLuint shader);
 extern PFNGLATTACHSHADERPROC glAttachShader;
@@ -130,21 +128,6 @@ typedef void   (APIENTRY* PFNGLBUFFERSUBDATAPROC)  (GLenum target, ptrdiff_t off
 extern PFNGLBUFFERSUBDATAPROC glBufferSubData;
 
 #ifdef _WINDOWS
-constexpr int WGL_DRAW_TO_WINDOW_ARB = 0x2001;
-constexpr int WGL_ACCELERATION_ARB = 0x2003;
-constexpr int WGL_SWAP_METHOD_ARB = 0x2007;
-constexpr int WGL_SUPPORT_OPENGL_ARB = 0x2010;
-constexpr int WGL_DOUBLE_BUFFER_ARB = 0x2011;
-constexpr int WGL_PIXEL_TYPE_ARB = 0x2013;
-constexpr int WGL_COLOR_BITS_ARB = 0x2014;
-constexpr int WGL_DEPTH_BITS_ARB = 0x2022;
-constexpr int WGL_STENCIL_BITS_ARB = 0x2023;
-constexpr int WGL_FULL_ACCELERATION_ARB = 0x2027;
-constexpr int WGL_SWAP_EXCHANGE_ARB = 0x2028;
-constexpr int WGL_TYPE_RGBA_ARB = 0x202B;
-constexpr int WGL_CONTEXT_MAJOR_VERSION_ARB = 0x2091;
-constexpr int WGL_CONTEXT_MINOR_VERSION_ARB = 0x2092;
-
 typedef BOOL(WINAPI* PFNWGLCHOOSEPIXELFORMATARBPROC) (HDC hdc, const int* piAttribIList, const FLOAT* pfAttribFList, UINT nMaxFormats, int* piFormats, UINT* nNumFormats);
 extern PFNWGLCHOOSEPIXELFORMATARBPROC wglChoosePixelFormatARB;
 
@@ -153,5 +136,4 @@ extern PFNWGLCREATECONTEXTATTRIBSARBPROC wglCreateContextAttribsARB;
 
 typedef BOOL(WINAPI* PFNWGLSWAPINTERVALEXTPROC) (int interval);
 extern PFNWGLSWAPINTERVALEXTPROC wglSwapIntervalEXT;
-
 #endif

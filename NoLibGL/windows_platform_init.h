@@ -1,6 +1,21 @@
 #pragma once
 #include "Debug.h"
 
+#define WGL_DRAW_TO_WINDOW_ARB          0x2001
+#define WGL_ACCELERATION_ARB            0x2003
+#define WGL_SWAP_METHOD_ARB             0x2007
+#define WGL_SUPPORT_OPENGL_ARB          0x2010
+#define WGL_DOUBLE_BUFFER_ARB           0x2011
+#define WGL_PIXEL_TYPE_ARB              0x2013
+#define WGL_COLOR_BITS_ARB              0x2014
+#define WGL_DEPTH_BITS_ARB              0x2022
+#define WGL_STENCIL_BITS_ARB            0x2023
+#define WGL_FULL_ACCELERATION_ARB       0x2027
+#define WGL_SWAP_EXCHANGE_ARB  			0x2028
+#define WGL_TYPE_RGBA_ARB				0x202B
+#define WGL_CONTEXT_MAJOR_VERSION_ARB   0x2091
+#define WGL_CONTEXT_MINOR_VERSION_ARB   0x2092
+
 bool
 platform_create_window(HWND& window, int w, int h, const TCHAR* name, 
                        WNDPROC WindowProc, void* userdata = nullptr)
@@ -145,13 +160,14 @@ init_opengl(HWND window, HDC& device, HGLRC& context)
     
     // Set the depth buffer to be entirely cleared to 1.0 values.
     glClearDepth(1.0f);
-    // Enable depth testing.
-    glEnable(GL_DEPTH_TEST);
     // Set the polygon winding to front facing for the left handed system.
     glFrontFace(GL_CCW);
-    // Enable back face culling.
-    glEnable(GL_CULL_FACE);
     glCullFace(GL_BACK);
+
+    glEnable( GL_BLEND 
+            | GL_CULL_FACE 
+            | GL_DEPTH_TEST
+            );
 
     // Get the name of the video card.
     {

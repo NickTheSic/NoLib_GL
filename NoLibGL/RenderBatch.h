@@ -22,6 +22,10 @@ struct RenderBatch
     std::vector<unsigned int> indices;
 };
 
+void init_render_batch(RenderBatch& batch,
+                    unsigned int amountToBatch);
+
+
 void init_render_batch(RenderBatch& batch, 
                   unsigned int vertexCount,
                   unsigned int indiceCount,
