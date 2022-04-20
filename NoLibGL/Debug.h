@@ -12,9 +12,13 @@
 			EXPR;																	\
 		}																			\
 	}
+
+	#define myassert(EXPR) if ((EXPR)){dbglog(#EXPR" was false"); __debugbreak(); }
+
 #else
 
 	#define do_once(expr);
+	#define myassert(expr);
 
 #endif
 

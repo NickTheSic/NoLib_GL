@@ -4,6 +4,14 @@
 #include "Texture.h"
 #include <vector>
 
+// a grid with a divisable row and column count
+struct EvenGrid
+{
+	Texture texture;
+	RenderBatch batch;
+	int Row, Col;
+};
+
 struct MyVec2
 {
 	float x, y;
@@ -33,16 +41,20 @@ init_game_func(InitGameStub)
 {
 	dbglog("Using Default Game Init Stub func");
 
-	init_render_batch(game->batch, 100);
-	init_texture_shader(game->batch.shader);
+	init_render_batch(game->batch, 1024);
+	init_texture_shader(game->batch.shaderProgram);
 
-	GLint worldSizeLoc = glGetUniformLocation(game->batch.shader.program, "u_WorldSize");
+	GLint worldSizeLoc = glGetUniformLocation(game->batch.shaderProgram, "u_WorldSize");
 	if (worldSizeLoc != -1){
 		glUniform2fv(worldSizeLoc, 1, &game->size.x);
 	}
 
-	load_texture(game->texture, "img1.jpg");
+	add_render_position(game, 0, 0);
+
+	load_texture(game->texture, "img2.jpg");
 }
+
+global_variable int x = 5, y = 5;
 
 #define update_game_func(name) void name(Game* game, float deltaTime)
 typedef update_game_func(FNUpdateGame);
@@ -62,16 +74,13 @@ render_game_func(RenderGameStub)
 
 	for (auto& pos : game->positions)
 	{ 
-		float y = pos.y / (game->size.y/2.f) - 1.f;
-		float x = pos.x / (game->size.x/2.f) - 1.f;
-
 		add_quad_to_render_batch(game->batch,
 		{
-			//              posx  posy      xtex ytex  r    g    b 
-				VertextData{ x-0.1f, y-0.1f,    0.f, 0.f, 255,   0,   0 }, //lower left
-				VertextData{ x+0.1f, y-0.1f,    1.f, 0.f,   0, 255,   0 }, //lower right
-				VertextData{ x+0.1f, y+0.1f,   1.f, 1.f,   0,   0, 255 }, //upper right
-				VertextData{ x-0.1f, y+0.1f,   0.f, 1.f, 200, 200,  200 }  //upper left
+			//              posx  posy                            xtex ytex         r    g    b 
+				VertextData{pos.x-game->size.x, pos.y-game->size.y, 0,0,     255,   0,   0 }, //lower left
+				VertextData{pos.x+game->size.x, pos.y-game->size.y,     1,0,           0, 255,   0 }, //lower right
+				VertextData{pos.x+game->size.x, pos.y+game->size.y,     1,1,           0,   0, 255 }, //upper right
+				VertextData{pos.x-game->size.x, pos.y+game->size.y,      0,1,        200, 200,  200 }  //upper left
 		});
 	}
 
@@ -97,7 +106,10 @@ void ShowFPS(HWND window, Game* game, float delta)
 		ostream << std::fixed <<
 			"NoLibGL " <<
 			"FPS: " << fps <<
-			" Frame Time: " << msPerFrame << "ms";
+			" Frame Time: " << msPerFrame << "ms" <<
+			//" Width: " << game->size.x << " Height: " << game->size.y;
+			" Render Pos: " << game->positions.size()
+			;
 
 		SetWindowTextA(window, ostream.str().c_str());
 

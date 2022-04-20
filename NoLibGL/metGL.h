@@ -23,117 +23,117 @@ bool LoadGLExtensions();
 #define GL_ELEMENT_ARRAY_BUFFER  0x8893 		  
 
 typedef void   (APIENTRY* PFNGLATTACHSHADERPROC) (GLuint program, GLuint shader);
-extern PFNGLATTACHSHADERPROC glAttachShader;
+extern  PFNGLATTACHSHADERPROC glAttachShader;
 
 typedef void   (APIENTRY* PFNGLBINDBUFFERPROC) (GLenum target, GLuint buffer);
-extern PFNGLBINDBUFFERPROC glBindBuffer;
+extern  PFNGLBINDBUFFERPROC glBindBuffer;
 
 typedef void   (APIENTRY* PFNGLBINDVERTEXARRAYPROC) (GLuint array);
-extern PFNGLBINDVERTEXARRAYPROC glBindVertexArray;
+extern  PFNGLBINDVERTEXARRAYPROC glBindVertexArray;
 
 typedef void   (APIENTRY* PFNGLBUFFERDATAPROC) (GLenum target, ptrdiff_t size, const GLvoid* data, GLenum usage);
-extern PFNGLBUFFERDATAPROC glBufferData;
+extern  PFNGLBUFFERDATAPROC glBufferData;
 
 typedef void   (APIENTRY* PFNGLCOMPILESHADERPROC) (GLuint shader);
-extern PFNGLCOMPILESHADERPROC glCompileShader;
+extern  PFNGLCOMPILESHADERPROC glCompileShader;
 
 typedef GLuint (APIENTRY* PFNGLCREATEPROGRAMPROC) (void);
-extern PFNGLCREATEPROGRAMPROC glCreateProgram;
+extern  PFNGLCREATEPROGRAMPROC glCreateProgram;
 
 typedef GLuint (APIENTRY* PFNGLCREATESHADERPROC) (GLenum type);
-extern PFNGLCREATESHADERPROC glCreateShader;
+extern  PFNGLCREATESHADERPROC glCreateShader;
 
 typedef void   (APIENTRY* PFNGLDELETEBUFFERSPROC) (GLsizei n, const GLuint* buffers);
-extern PFNGLDELETEBUFFERSPROC glDeleteBuffers;
+extern  PFNGLDELETEBUFFERSPROC glDeleteBuffers;
 
 typedef void   (APIENTRY* PFNGLDELETEPROGRAMPROC) (GLuint program);
-extern PFNGLDELETEPROGRAMPROC glDeleteProgram;
+extern  PFNGLDELETEPROGRAMPROC glDeleteProgram;
 
 typedef void   (APIENTRY* PFNGLDELETESHADERPROC) (GLuint shader);
-extern PFNGLDELETESHADERPROC glDeleteShader;
+extern  PFNGLDELETESHADERPROC glDeleteShader;
 
 typedef void   (APIENTRY* PFNGLDELETEVERTEXARRAYSPROC) (GLsizei n, const GLuint* arrays);
-extern PFNGLDELETEVERTEXARRAYSPROC glDeleteVertexArrays;
+extern  PFNGLDELETEVERTEXARRAYSPROC glDeleteVertexArrays;
 
 typedef void   (APIENTRY* PFNGLDETACHSHADERPROC) (GLuint program, GLuint shader);
-extern PFNGLDETACHSHADERPROC glDetachShader;
+extern  PFNGLDETACHSHADERPROC glDetachShader;
 
 typedef void   (APIENTRY* PFNGLENABLEVERTEXATTRIBARRAYPROC) (GLuint index);
-extern PFNGLENABLEVERTEXATTRIBARRAYPROC glEnableVertexAttribArray;
+extern  PFNGLENABLEVERTEXATTRIBARRAYPROC glEnableVertexAttribArray;
 
 typedef void   (APIENTRY* PFNGLGENBUFFERSPROC) (GLsizei n, GLuint* buffers);
-extern PFNGLGENBUFFERSPROC glGenBuffers;
+extern  PFNGLGENBUFFERSPROC glGenBuffers;
 
 typedef void   (APIENTRY* PFNGLGENVERTEXARRAYSPROC) (GLsizei n, GLuint* arrays);
-extern PFNGLGENVERTEXARRAYSPROC glGenVertexArrays;
+extern  PFNGLGENVERTEXARRAYSPROC glGenVertexArrays;
 
 typedef GLint  (APIENTRY* PFNGLGETATTRIBLOCATIONPROC) (GLuint program, const char* name);
-extern PFNGLGETATTRIBLOCATIONPROC glGetAttribLocation;
-
+extern  PFNGLGETATTRIBLOCATIONPROC glGetAttribLocation;
+ 
 typedef void   (APIENTRY* PFNGLGETPROGRAMINFOLOGPROC) (GLuint program, GLsizei bufSize, GLsizei* length, char* infoLog);
-extern PFNGLGETPROGRAMINFOLOGPROC glGetProgramInfoLog;
+extern  PFNGLGETPROGRAMINFOLOGPROC glGetProgramInfoLog;
 
 typedef void   (APIENTRY* PFNGLGETPROGRAMIVPROC) (GLuint program, GLenum pname, GLint* params);
-extern PFNGLGETPROGRAMIVPROC glGetProgramiv;
+extern  PFNGLGETPROGRAMIVPROC glGetProgramiv;
 
 typedef void   (APIENTRY* PFNGLGETSHADERINFOLOGPROC) (GLuint shader, GLsizei bufSize, GLsizei* length, char* infoLog);
-extern PFNGLGETSHADERINFOLOGPROC glGetShaderInfoLog;
+extern  PFNGLGETSHADERINFOLOGPROC glGetShaderInfoLog;
 
 typedef void   (APIENTRY* PFNGLGETSHADERIVPROC) (GLuint shader, GLenum pname, GLint* params);
-extern PFNGLGETSHADERIVPROC glGetShaderiv;
+extern  PFNGLGETSHADERIVPROC glGetShaderiv;
 
 typedef void   (APIENTRY* PFNGLLINKPROGRAMPROC) (GLuint program);
-extern PFNGLLINKPROGRAMPROC glLinkProgram;
+extern  PFNGLLINKPROGRAMPROC glLinkProgram;
 
 typedef void   (APIENTRY* PFNGLSHADERSOURCEPROC) (GLuint shader, GLsizei count, const char** string, const GLint* length);
-extern PFNGLSHADERSOURCEPROC glShaderSource;
+extern  PFNGLSHADERSOURCEPROC glShaderSource;
 
 typedef void   (APIENTRY* PFNGLUSEPROGRAMPROC) (GLuint program);
-extern PFNGLUSEPROGRAMPROC glUseProgram;
+extern  PFNGLUSEPROGRAMPROC glUseProgram;
 
 typedef void   (APIENTRY* PFNGLVERTEXATTRIBPOINTERPROC) (GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, const GLvoid* pointer);
-extern PFNGLVERTEXATTRIBPOINTERPROC glVertexAttribPointer;
+extern  PFNGLVERTEXATTRIBPOINTERPROC glVertexAttribPointer;
 
 typedef void   (APIENTRY* PFNGLBINDATTRIBLOCATIONPROC) (GLuint program, GLuint index, const char* name);
-extern PFNGLBINDATTRIBLOCATIONPROC glBindAttribLocation;
+extern  PFNGLBINDATTRIBLOCATIONPROC glBindAttribLocation;
 
 typedef GLint  (APIENTRY* PFNGLGETUNIFORMLOCATIONPROC) (GLuint program, const char* name);
-extern PFNGLGETUNIFORMLOCATIONPROC glGetUniformLocation;
+extern  PFNGLGETUNIFORMLOCATIONPROC glGetUniformLocation;
 
 typedef void   (APIENTRY* PFNGLUNIFORMMATRIX4FVPROC) (GLint location, GLsizei count, GLboolean transpose, const GLfloat* value);
-extern PFNGLUNIFORMMATRIX4FVPROC glUniformMatrix4fv;
+extern  PFNGLUNIFORMMATRIX4FVPROC glUniformMatrix4fv;
 
 typedef void   (APIENTRY* PFNGLACTIVETEXTUREPROC) (GLenum texture);
-extern PFNGLACTIVETEXTUREPROC glActiveTexture;
+extern  PFNGLACTIVETEXTUREPROC glActiveTexture;
 
 typedef void   (APIENTRY* PFNGLUNIFORM1IPROC) (GLint location, GLint v0);
-extern PFNGLUNIFORM1IPROC glUniform1i;
+extern  PFNGLUNIFORM1IPROC glUniform1i;
 
 typedef void   (APIENTRY* PFNGLGENERATEMIPMAPPROC) (GLenum target);
-extern PFNGLGENERATEMIPMAPPROC glGenerateMipmap;
+extern  PFNGLGENERATEMIPMAPPROC glGenerateMipmap;
 
 typedef void   (APIENTRY* PFNGLDISABLEVERTEXATTRIBARRAYPROC) (GLuint index); 
-extern PFNGLDISABLEVERTEXATTRIBARRAYPROC glDisableVertexAttribArray;
+extern  PFNGLDISABLEVERTEXATTRIBARRAYPROC glDisableVertexAttribArray;
 
 typedef void   (APIENTRY* PFNGLUNIFORM2FVPROC) (GLint location, GLsizei count, const GLfloat* value);
-extern PFNGLUNIFORM2FVPROC glUniform2fv;
+extern  PFNGLUNIFORM2FVPROC glUniform2fv;
 
 typedef void   (APIENTRY* PFNGLUNIFORM3FVPROC) (GLint location, GLsizei count, const GLfloat* value);
-extern PFNGLUNIFORM3FVPROC glUniform3fv;
+extern  PFNGLUNIFORM3FVPROC glUniform3fv;
 
 typedef void   (APIENTRY* PFNGLUNIFORM4FVPROC) (GLint location, GLsizei count, const GLfloat* value);
-extern PFNGLUNIFORM4FVPROC glUniform4fv;
+extern  PFNGLUNIFORM4FVPROC glUniform4fv;
 
 typedef void   (APIENTRY* PFNGLBUFFERSUBDATAPROC)  (GLenum target, ptrdiff_t offset, ptrdiff_t size, const void* data);
-extern PFNGLBUFFERSUBDATAPROC glBufferSubData;
+extern  PFNGLBUFFERSUBDATAPROC glBufferSubData;
 
 #ifdef _WINDOWS
 typedef BOOL(WINAPI* PFNWGLCHOOSEPIXELFORMATARBPROC) (HDC hdc, const int* piAttribIList, const FLOAT* pfAttribFList, UINT nMaxFormats, int* piFormats, UINT* nNumFormats);
-extern PFNWGLCHOOSEPIXELFORMATARBPROC wglChoosePixelFormatARB;
+extern  PFNWGLCHOOSEPIXELFORMATARBPROC wglChoosePixelFormatARB;
 
 typedef HGLRC(WINAPI* PFNWGLCREATECONTEXTATTRIBSARBPROC)(HDC hDC, HGLRC hShareContext, const int* attribList);
-extern PFNWGLCREATECONTEXTATTRIBSARBPROC wglCreateContextAttribsARB;
-
+extern  PFNWGLCREATECONTEXTATTRIBSARBPROC wglCreateContextAttribsARB;
+ 
 typedef BOOL(WINAPI* PFNWGLSWAPINTERVALEXTPROC) (int interval);
-extern PFNWGLSWAPINTERVALEXTPROC wglSwapIntervalEXT;
+extern  PFNWGLSWAPINTERVALEXTPROC wglSwapIntervalEXT;
 #endif

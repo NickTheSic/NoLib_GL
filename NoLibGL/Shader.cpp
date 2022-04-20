@@ -3,7 +3,7 @@
 #include "metGL.h"
 
 void
-compile_shader(unsigned int& shader, int type, const char* shaderSource)
+compile_shader(unsigned int& shader, unsigned int type, const char* shaderSource)
 {
     shader = glCreateShader(type);
     glShaderSource(shader, 1, &shaderSource, 0);
@@ -22,40 +22,43 @@ compile_shader(unsigned int& shader, int type, const char* shaderSource)
 }
 
 void
-init_shader_using_code(Shader& shader,
+init_shader_using_code(unsigned int& program,
     const char* vertexShaderSource,
     const char* fragmentShaderSource)
 {
-    compile_shader(shader.vertex, GL_VERTEX_SHADER, vertexShaderSource);
-    compile_shader(shader.fragment, GL_FRAGMENT_SHADER, fragmentShaderSource);
 
-    shader.program = glCreateProgram();
-    glAttachShader(shader.program, shader.vertex);
-    glAttachShader(shader.program, shader.fragment);
-    glLinkProgram(shader.program);
+    unsigned int vertex, fragment;
+
+    compile_shader(vertex, GL_VERTEX_SHADER, vertexShaderSource);
+    compile_shader(fragment, GL_FRAGMENT_SHADER, fragmentShaderSource);
+
+    program = glCreateProgram();
+    glAttachShader(program, vertex);
+    glAttachShader(program, fragment);
+    glLinkProgram(program);
 
     // check program error
     {
         int  success;
         char infoLog[512];
-        glGetProgramiv(shader.program, GL_LINK_STATUS, &success);
+        glGetProgramiv(program, GL_LINK_STATUS, &success);
 
         if (!success)
         {
-            glGetShaderInfoLog(shader.program, 512, NULL, infoLog);
+            glGetShaderInfoLog(program, 512, NULL, infoLog);
             dbglog("Error linking Shader Program");
             dbglog(infoLog);
         }
     }
 
-    glUseProgram(shader.program);
+    glUseProgram(program);
 
-    glDeleteShader(shader.vertex);
-    glDeleteShader(shader.fragment);
+    glDeleteShader(vertex);
+    glDeleteShader(fragment);
 }
 
 void 
-init_colour_shader(Shader& shader)
+init_colour_shader(unsigned int& shader)
 {
     const char* vertexShaderSource = "#version 330 core   \n"
         "layout (location = 0) in vec2 aPos;              \n"
@@ -79,7 +82,7 @@ init_colour_shader(Shader& shader)
 }
 
 void
-init_texture_shader(Shader& shader)
+init_texture_shader(unsigned int& shader)
 {
     const char* vertexShaderSource = "#version 330 core           \n"
         "layout (location = 0) in vec2 aPos;                      \n"
@@ -92,7 +95,7 @@ init_texture_shader(Shader& shader)
         "{                                                        \n"
         "   oColour = vec4(aColour, 1.0);                         \n"
         "   oTexCoord = aTexCoord;                                \n"
-        "   vec2 pos = aPos;                          \n"
+        "   vec2 pos = aPos/(u_WorldSize*0.5);                    \n"
         "   gl_Position = vec4(pos, 0.0, 1.0);                    \n"
         "}                                                        \0";
 
@@ -102,7 +105,7 @@ init_texture_shader(Shader& shader)
         "in vec2 oTexCoord;                                       \n"
         "uniform sampler2D ourTexture;                            \n"
         "void main(){                                             \n"
-        "FragColor = texture(ourTexture, oTexCoord)*oColour;      \n"
+        "FragColor = texture(ourTexture, oTexCoord);      \n"
         "}                                                        \0";
 
     init_shader_using_code(shader, vertexShaderSource, fragmentShaderSource);

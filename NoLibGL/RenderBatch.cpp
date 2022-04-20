@@ -92,12 +92,9 @@ void add_quad_to_render_batch(RenderBatch& batch,
 {
     if (batch.maxVertices < (vertices.size() + batch.vertices.size()))
     {
-        if (vertices.size() > batch.maxVertices) { 
-            dbglog("Max vertices will not contain the passed in vertices");
-            __debugbreak(); 
-        }
-
-         end_render(batch);
+        myassert(vertices.size() > batch.maxVertices);
+   
+        end_render(batch);
     }
 
     glBindVertexArray(batch.vao);
@@ -126,7 +123,7 @@ void add_quad_to_render_batch(RenderBatch& batch,
 void start_render(RenderBatch& batch)
 {
     glBindVertexArray(batch.vao);
-    glUseProgram(batch.shader.program);
+    glUseProgram(batch.shaderProgram);
 }
 
 void end_render(RenderBatch& batch)
@@ -139,7 +136,7 @@ void end_render(RenderBatch& batch)
 
 void free_render_batch(RenderBatch& batch)
 {
-    glDeleteProgram(batch.shader.program);
+    glDeleteProgram(batch.shaderProgram);
 
     glDeleteBuffers(1, &batch.vbo);
     glDeleteBuffers(1, &batch.ebo);

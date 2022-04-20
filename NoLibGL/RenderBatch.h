@@ -16,7 +16,7 @@ struct RenderBatch
 
     unsigned int maxVertices;
 
-    Shader shader;
+    unsigned int shaderProgram;
 
     std::vector<VertextData> vertices;
     std::vector<unsigned int> indices;

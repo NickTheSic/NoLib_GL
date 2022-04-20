@@ -55,7 +55,7 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
         game->size.x = w;
         game->size.y = h;
 
-        GLint worldSizeLoc = glGetUniformLocation(game->batch.shader.program, "u_WorldSize");
+        GLint worldSizeLoc = glGetUniformLocation(game->batch.shaderProgram, "u_WorldSize");
         if (worldSizeLoc != -1)
         {
             glUniform2fv(worldSizeLoc, 1, &game->size.x);
@@ -66,14 +66,13 @@ WindowProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
     {
         const int x = LOWORD(lParam);
         const int y = HIWORD(lParam);
+
     } break;
 
     case WM_MOUSEMOVE:
     {
         const int x = LOWORD(lParam);
         const int y = HIWORD(lParam);
-
-        add_render_position(game, x, game->size.y - y);
     } break;
 
     case WM_DESTROY:
@@ -109,7 +108,7 @@ int main()
         return GetLastError();
     }
 
-    if (!platform_create_window(platform.window, 800, 600, TEXT("NoLibGL"), WindowProc, game))
+    if (!platform_create_window(platform.window, 1080, 720, TEXT("NoLibGL"), WindowProc, game))
     {
         return GetLastError();
     }
@@ -120,6 +119,7 @@ int main()
     }
 
     glClearColor(0.3f, 0.5f, 0.9f, 1.0f);
+    
 
     InitGameStub(game, platform.window);
 

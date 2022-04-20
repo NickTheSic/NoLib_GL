@@ -27,7 +27,15 @@ void load_texture(Texture& texture, const char* filename)
 	unsigned char* data = stbi_load(filename, &texture.width, &texture.height, &texture.nrChannels, 0);
 	if (data)
 	{
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, texture.width, texture.height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+		if (texture.nrChannels == 3)
+		{ 
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, texture.width, texture.height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+		}
+		else if (texture.nrChannels == 4)
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, texture.width, texture.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		}
+
 		glGenerateMipmap(GL_TEXTURE_2D);
 	}
 	else

@@ -7,7 +7,7 @@ struct Timer
 {
     Timer();
 	float delta;
-    double time;
+    float time;
     unsigned long long frequency;
     unsigned long long startoffset;
 };
@@ -26,7 +26,7 @@ Timer::Timer()
     QueryPerformanceCounter((LARGE_INTEGER*)&value);
     double curr = (double)(value - startoffset) / (double)frequency;
 
-    delta = curr - timer.time;
+    delta = curr - time;
     time = curr;
 } */
 
@@ -35,7 +35,8 @@ update_timer(Timer& timer)
 {
     unsigned long long value;
     QueryPerformanceCounter((LARGE_INTEGER*)&value);
-    double curr = (double)(value - timer.startoffset) / (double)timer.frequency;
+    //double curr = (double)(value - timer.startoffset) / (double)timer.frequency;
+    float curr = (float)(value - timer.startoffset) / (float)timer.frequency;
 
     timer.delta = curr - timer.time;
     timer.time = curr;

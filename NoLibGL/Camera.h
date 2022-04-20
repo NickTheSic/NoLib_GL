@@ -2,5 +2,6 @@
 
 struct Camera
 {
-	
+	// viewport size,
+	// position
 };

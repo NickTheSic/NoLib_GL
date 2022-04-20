@@ -28,7 +28,7 @@ platform_create_window(HWND& window, int w, int h, const TCHAR* name,
     wc.hInstance = instance;
     wc.lpszClassName = name;
     wc.lpfnWndProc = WindowProc;
-    wc.hCursor = LoadCursor(instance, IDC_ARROW);
+    wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.hIcon = LoadIcon(instance, IDI_WINLOGO);
 
     if (!RegisterClassEx(&wc))
@@ -43,8 +43,8 @@ platform_create_window(HWND& window, int w, int h, const TCHAR* name,
     window = CreateWindowEx(WS_EX_APPWINDOW,
         wc.lpszClassName,
         name,
-        WS_OVERLAPPEDWINDOW | WS_BORDER,
-        x, y, w, h,
+        WS_OVERLAPPEDWINDOW,
+        x, y, w + 16, h + 39, // NOTE: Adding values here to make it even to what I pass in
         0, 0, instance,
         userdata /*Can be game data*/);
 
@@ -163,6 +163,8 @@ init_opengl(HWND window, HDC& device, HGLRC& context)
     // Set the polygon winding to front facing for the left handed system.
     glFrontFace(GL_CCW);
     glCullFace(GL_BACK);
+
+    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
     glEnable( GL_BLEND 
             | GL_CULL_FACE 
